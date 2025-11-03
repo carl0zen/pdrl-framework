@@ -1,0 +1,357 @@
+%% Appendix: JSON Contract Schemas
+%% Formal specification of handoff contracts between PDRL agents
+
+\subsection{Contract Structure}
+
+PDRL coordinates agents through formal JSON contracts that specify task requirements, input artifacts, output deliverables, and evaluation criteria. Each contract serves as both a work order and an audit record, ensuring transparency and reproducibility throughout the orchestration pipeline.
+
+\subsection{Base Contract Schema}
+
+\begin{lstlisting}[language=json,basicstyle=\tiny\ttfamily,breaklines=true]
+{
+  "contract_id": "string (UUID v4)",
+  "contract_version": "string (semver, e.g., '1.0.0')",
+  "timestamp": "string (ISO 8601, e.g., '2025-11-02T14:30:00Z')",
+  "status": "enum (pending | in_progress | completed | failed)",
+
+  "task": {
+    "name": "string (brief description)",
+    "goal": "string (high-level objective)",
+    "priority": "enum (low | medium | high | critical)",
+    "acceptance_criteria": ["array of strings (explicit success conditions)"]
+  },
+
+  "agent": {
+    "role": "enum (author | peer_review_auditor | implementation_builder | implementation_auditor)",
+    "agent_id": "string (unique identifier)",
+    "model": "string (LLM model name and version)",
+    "prompt_version": "string (version of agent prompt)"
+  },
+
+  "input_artifacts": {
+    "required": ["array of file paths (must exist)"],
+    "optional": ["array of file paths (may exist)"],
+    "dependencies": ["array of external dependencies (packages, APIs)"],
+    "data": "object (structured data passed to agent)"
+  },
+
+  "output_requirements": {
+    "deliverables": ["array of file paths (to be created)"],
+    "quality_gates": {
+      "threshold_score": "number (0-100, minimum acceptable score)",
+      "required_checks": ["array of validation rules"]
+    },
+    "metadata": "object (additional output requirements)"
+  },
+
+  "evaluation_criteria": {
+    "metrics": ["array of quantitative metrics to measure"],
+    "thresholds": "object (key-value pairs of metric: threshold)",
+    "rubric": "object (scoring rubric with dimensions and weights)"
+  },
+
+  "audit_trail": {
+    "created_by": "string (agent or human identifier)",
+    "created_at": "string (ISO 8601 timestamp)",
+    "updated_at": "string (ISO 8601 timestamp)",
+    "completed_at": "string (ISO 8601 timestamp or null)",
+    "iterations": "number (count of revision cycles)",
+    "logs": ["array of strings (execution logs)"],
+    "errors": ["array of strings (error messages if any)"]
+  },
+
+  "links": {
+    "parent_contract": "string (contract_id of preceding task or null)",
+    "child_contracts": ["array of contract_ids for subtasks"],
+    "related_artifacts": ["array of URLs/paths to related resources"]
+  }
+}
+\end{lstlisting}
+
+\subsection{Example: Author Agent Contract}
+
+\begin{lstlisting}[language=json,basicstyle=\tiny\ttfamily,breaklines=true]
+{
+  "contract_id": "a3f5b2c1-4d6e-4a1b-9c3d-7e8f9a0b1c2d",
+  "contract_version": "1.0.0",
+  "timestamp": "2025-10-15T09:00:00Z",
+  "status": "completed",
+
+  "task": {
+    "name": "Draft Flowhash Research Paper",
+    "goal": "Generate publication-quality LaTeX paper with abstract, introduction, related work, methods, evaluation, ethics, conclusion, references, and appendices",
+    "priority": "high",
+    "acceptance_criteria": [
+      "LaTeX compiles with 0 errors and 0 warnings",
+      "Minimum 25 verified references (DOI/arXiv/URL)",
+      "3+ figures with proper cross-references",
+      "3+ tables with captions and sources",
+      "All sections present and complete",
+      "Artifact availability statement included"
+    ]
+  },
+
+  "agent": {
+    "role": "author",
+    "agent_id": "author-opus-4.1-20251015",
+    "model": "claude-opus-4-1-20250805",
+    "prompt_version": "pdrl-author-v0.1.2"
+  },
+
+  "input_artifacts": {
+    "required": [
+      "/plans/flowhash-v1.0.md",
+      "/specs/flowhash-protocol-v1.0.md"
+    ],
+    "optional": [
+      "/benchmarks/results.csv",
+      "/security-analysis/report.pdf"
+    ],
+    "dependencies": [
+      "CrossRef API (citation verification)",
+      "arXiv API (preprint metadata)"
+    ],
+    "data": {
+      "target_venue": "IEEE Software",
+      "page_limit": 12,
+      "citation_style": "IEEEtran",
+      "author_info": {
+        "name": "Author Name",
+        "affiliation": "University/Organization",
+        "email": "author@example.com"
+      }
+    }
+  },
+
+  "output_requirements": {
+    "deliverables": [
+      "/specs/papers/flowhash/v1.0/Paper.tex",
+      "/specs/papers/flowhash/v1.0/Bibliography.bib",
+      "/specs/papers/flowhash/v1.0/Figures/Architecture.tikz",
+      "/specs/papers/flowhash/v1.0/Figures/Protocol-Flow.tikz",
+      "/specs/papers/flowhash/v1.0/Figures/Evaluation.tikz",
+      "/specs/papers/flowhash/v1.0/Tables/Comparison.tex",
+      "/specs/papers/flowhash/v1.0/Tables/Performance.tex",
+      "/specs/papers/flowhash/v1.0/Appendices/Proofs.tex",
+      "/specs/papers/flowhash/v1.0/CITATION-AUDIT.md"
+    ],
+    "quality_gates": {
+      "threshold_score": 85,
+      "required_checks": [
+        "latex_compilation_success",
+        "all_citations_verified",
+        "figures_render_correctly",
+        "cross_references_resolve",
+        "minimum_reference_count"
+      ]
+    },
+    "metadata": {
+      "word_count_target": "8000-10000",
+      "figure_format": "TikZ or vector (PDF/SVG)",
+      "table_format": "LaTeX booktabs"
+    }
+  },
+
+  "evaluation_criteria": {
+    "metrics": [
+      "citation_verification_rate",
+      "latex_compilation_status",
+      "figure_count",
+      "table_count",
+      "section_completeness"
+    ],
+    "thresholds": {
+      "citation_verification_rate": 1.0,
+      "figure_count": 3,
+      "table_count": 3,
+      "reference_count": 25
+    },
+    "rubric": {
+      "dimensions": [
+        {"name": "Abstract Completeness", "weight": 0.05, "max_score": 10},
+        {"name": "Introduction Clarity", "weight": 0.10, "max_score": 10},
+        {"name": "Related Work Coverage", "weight": 0.15, "max_score": 10},
+        {"name": "Methodology Rigor", "weight": 0.15, "max_score": 10},
+        {"name": "Evaluation Validity", "weight": 0.15, "max_score": 10},
+        {"name": "Figure Quality", "weight": 0.10, "max_score": 10},
+        {"name": "Citation Integrity", "weight": 0.15, "max_score": 10},
+        {"name": "Writing Quality", "weight": 0.10, "max_score": 10},
+        {"name": "Artifact Availability", "weight": 0.05, "max_score": 10}
+      ]
+    }
+  },
+
+  "audit_trail": {
+    "created_by": "pdrl-orchestrator-v0.1",
+    "created_at": "2025-10-15T09:00:00Z",
+    "updated_at": "2025-10-18T15:30:00Z",
+    "completed_at": "2025-10-18T15:30:00Z",
+    "iterations": 4,
+    "logs": [
+      "2025-10-15 09:00: Contract created, status: pending",
+      "2025-10-15 09:15: Author agent started, status: in_progress",
+      "2025-10-15 14:30: Draft v1 completed, citation verification in progress",
+      "2025-10-16 10:00: Citation verification complete, 32/32 verified",
+      "2025-10-16 12:00: Figures generated, LaTeX compilation: 2 warnings",
+      "2025-10-17 09:00: Warnings resolved, peer review requested",
+      "2025-10-17 16:00: Peer review score: 88/100, revision notes provided",
+      "2025-10-18 11:00: Revisions applied, LaTeX compilation: success (0 errors, 0 warnings)",
+      "2025-10-18 15:30: Final quality gate passed, status: completed"
+    ],
+    "errors": []
+  },
+
+  "links": {
+    "parent_contract": null,
+    "child_contracts": [
+      "b4c6d3e2-5f7g-4h2j-0k4l-8m9n0o1p2q3r"
+    ],
+    "related_artifacts": [
+      "https://github.com/example/flowhash/tree/v1.0",
+      "https://arxiv.org/abs/2025.XXXXX"
+    ]
+  }
+}
+\end{lstlisting}
+
+\subsection{Example: Peer-Review Auditor Contract}
+
+\begin{lstlisting}[language=json,basicstyle=\tiny\ttfamily,breaklines=true]
+{
+  "contract_id": "b4c6d3e2-5f7g-4h2j-0k4l-8m9n0o1p2q3r",
+  "contract_version": "1.0.0",
+  "timestamp": "2025-10-18T16:00:00Z",
+  "status": "completed",
+
+  "task": {
+    "name": "Peer Review Flowhash Paper",
+    "goal": "Validate paper against academic quality rubrics, produce score and actionable feedback",
+    "priority": "high",
+    "acceptance_criteria": [
+      "All 12 rubric dimensions evaluated",
+      "Quantitative score (0-100) provided",
+      "Detailed feedback for each dimension",
+      "Critical issues flagged",
+      "Revision recommendations provided"
+    ]
+  },
+
+  "agent": {
+    "role": "peer_review_auditor",
+    "agent_id": "auditor-opus-4.1-20251018",
+    "model": "claude-opus-4-1-20250805",
+    "prompt_version": "pdrl-auditor-v0.1.1"
+  },
+
+  "input_artifacts": {
+    "required": [
+      "/specs/papers/flowhash/v1.0/Paper.tex",
+      "/specs/papers/flowhash/v1.0/Bibliography.bib",
+      "/specs/papers/flowhash/v1.0/Figures/*.tikz",
+      "/specs/papers/flowhash/v1.0/Tables/*.tex"
+    ],
+    "optional": [
+      "/specs/papers/flowhash/v1.0/Paper.pdf"
+    ],
+    "dependencies": [],
+    "data": {
+      "rubric_version": "pdrl-peer-review-v0.1",
+      "pass_threshold": 85
+    }
+  },
+
+  "output_requirements": {
+    "deliverables": [
+      "/specs/papers/flowhash/v1.0/REVIEW.md",
+      "/specs/papers/flowhash/v1.0/audit-score.json"
+    ],
+    "quality_gates": {
+      "threshold_score": null,
+      "required_checks": [
+        "all_dimensions_evaluated",
+        "score_calculated",
+        "feedback_provided"
+      ]
+    },
+    "metadata": {
+      "review_format": "markdown",
+      "score_format": "json"
+    }
+  },
+
+  "evaluation_criteria": {
+    "metrics": [
+      "rubric_completeness",
+      "feedback_actionability"
+    ],
+    "thresholds": {
+      "rubric_completeness": 1.0
+    },
+    "rubric": null
+  },
+
+  "audit_trail": {
+    "created_by": "pdrl-orchestrator-v0.1",
+    "created_at": "2025-10-18T16:00:00Z",
+    "updated_at": "2025-10-18T17:45:00Z",
+    "completed_at": "2025-10-18T17:45:00Z",
+    "iterations": 1,
+    "logs": [
+      "2025-10-18 16:00: Contract created, status: pending",
+      "2025-10-18 16:05: Auditor agent started, status: in_progress",
+      "2025-10-18 16:20: Paper structure validated",
+      "2025-10-18 16:45: Citation integrity check complete (32/32 verified)",
+      "2025-10-18 17:00: Figures and tables evaluated",
+      "2025-10-18 17:30: Rubric scoring complete: 92/100",
+      "2025-10-18 17:45: Review report generated, status: completed"
+    ],
+    "errors": []
+  },
+
+  "links": {
+    "parent_contract": "a3f5b2c1-4d6e-4a1b-9c3d-7e8f9a0b1c2d",
+    "child_contracts": [],
+    "related_artifacts": []
+  }
+}
+\end{lstlisting}
+
+\subsection{Contract State Machine}
+
+Contracts transition through the following states:
+
+\begin{enumerate}
+    \item \textbf{pending}: Contract created, awaiting agent assignment
+    \item \textbf{in\_progress}: Agent actively working on task
+    \item \textbf{completed}: Task finished, quality gates passed
+    \item \textbf{failed}: Task failed, requires revision or escalation
+\end{enumerate}
+
+State transitions are recorded in the audit trail with timestamps and triggering events.
+
+\subsection{Quality Gate Validation}
+
+Quality gates are evaluated programmatically using the \texttt{required\_checks} array:
+
+\begin{itemize}
+    \item \textbf{latex\_compilation\_success}: Run \texttt{pdflatex} and verify exit code 0
+    \item \textbf{all\_citations\_verified}: Query CrossRef/arXiv APIs, check DOI resolution
+    \item \textbf{figures\_render\_correctly}: Compile TikZ diagrams, verify output PDF/SVG
+    \item \textbf{cross\_references\_resolve}: Parse LaTeX log, check for undefined references
+    \item \textbf{minimum\_reference\_count}: Count bibliography entries, verify threshold
+\end{itemize}
+
+Failed checks block contract completion and trigger revision cycles.
+
+\subsection{Extensibility}
+
+The contract schema is designed for extensibility:
+
+\begin{itemize}
+    \item \textbf{Custom Agent Roles}: Add new \texttt{role} enums and corresponding prompts
+    \item \textbf{Domain-Specific Rubrics}: Define specialized evaluation criteria per field
+    \item \textbf{Tool Integration}: Extend \texttt{dependencies} to include external APIs, databases, or computational services
+    \item \textbf{Multi-Stage Pipelines}: Chain contracts via \texttt{parent\_contract} and \texttt{child\_contracts} links
+\end{itemize}
+
+All extensions maintain backward compatibility with the base schema.

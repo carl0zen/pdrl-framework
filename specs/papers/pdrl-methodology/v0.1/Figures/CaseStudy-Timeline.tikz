@@ -1,0 +1,76 @@
+%% TikZ Figure: Flowhash Case Study Timeline
+%% Shows PDRL stages from planning to publication with agent handoffs and quality gates
+
+\begin{tikzpicture}[
+    node distance=0.8cm,
+    milestone/.style={rectangle, rounded corners, draw=blue!60, fill=blue!15, thick, minimum width=2.8cm, minimum height=1cm, align=center, font=\scriptsize},
+    gate/.style={diamond, draw=red!60, fill=red!10, thick, minimum width=0.8cm, minimum height=0.8cm, align=center, font=\tiny},
+    timeline/.style={->, very thick, >=stealth, gray!60}
+]
+
+% Timeline axis
+\draw[timeline] (0,0) -- (14,0) node[right, font=\small\bfseries] {Time};
+
+% Week markers
+\foreach \x/\week in {0/Week 1, 3/Week 2, 6/Week 3, 9/Week 4, 12/Week 5} {
+    \draw[thick, gray!60] (\x, -0.2) -- (\x, -0.4);
+    \node[below, font=\tiny] at (\x, -0.4) {\week};
+}
+
+% Milestones (above timeline)
+\node[milestone] (plan) at (1.5, 1.5) {\textbf{Planning}\\Research plan\\30+ refs verified\\Agent iter: 2};
+\node[milestone] (draft) at (4.5, 2.5) {\textbf{Paper Draft}\\12p + 3 app\\3 figs, 2 tables\\Agent iter: 4};
+\node[milestone] (impl) at (7.5, 1.5) {\textbf{Implementation}\\1.2K Rust\\400 Python\\Agent iter: 3};
+\node[milestone] (valid) at (10.5, 2.5) {\textbf{Validation}\\Benchmarks\\Security audit\\Agent iter: 2};
+\node[milestone] (pub) at (13, 1.5) {\textbf{Publication}\\Zenodo DOI\\arXiv prep\\Agent iter: 1};
+
+% Quality gates (below timeline)
+\node[gate] (gate1) at (3, -1.2) {QG1};
+\node[gate] (gate2) at (6, -1.2) {QG2};
+\node[gate] (gate3) at (9, -1.2) {QG3};
+\node[gate] (gate4) at (12, -1.2) {QG4};
+
+% Gate labels
+\node[below, font=\tiny, align=center] at (3, -1.8) {Plan\\Approval};
+\node[below, font=\tiny, align=center] at (6, -1.8) {Peer Review\\92/100};
+\node[below, font=\tiny, align=center] at (9, -1.8) {Code\\85\% cov};
+\node[below, font=\tiny, align=center] at (12, -1.8) {Artifact\\Complete};
+
+% Connections from milestones to timeline
+\draw[thick, blue!50] (plan) -- (1.5, 0);
+\draw[thick, blue!50] (draft) -- (4.5, 0);
+\draw[thick, blue!50] (impl) -- (7.5, 0);
+\draw[thick, blue!50] (valid) -- (10.5, 0);
+\draw[thick, blue!50] (pub) -- (13, 0);
+
+% Connections from timeline to gates
+\draw[thick, red!50, dashed] (3, 0) -- (gate1);
+\draw[thick, red!50, dashed] (6, 0) -- (gate2);
+\draw[thick, red!50, dashed] (9, 0) -- (gate3);
+\draw[thick, red!50, dashed] (12, 0) -- (gate4);
+
+% Agent handoffs (arrows between milestones)
+\draw[->, thick, orange!70, dashed] (plan) to[out=30, in=150] node[above, font=\tiny] {Author} (draft);
+\draw[->, thick, orange!70, dashed] (draft) to[out=-30, in=150] node[below, font=\tiny] {Builder} (impl);
+\draw[->, thick, orange!70, dashed] (impl) to[out=30, in=210] node[above, font=\tiny] {Auditor} (valid);
+\draw[->, thick, orange!70, dashed] (valid) to[out=-30, in=150] node[below, font=\tiny] {Author} (pub);
+
+% Key metrics box (top right)
+\node[rectangle, draw=green!60, fill=green!10, thick, minimum width=3cm, minimum height=2cm, align=left, font=\tiny] at (11, 4.5) {
+\textbf{Key Metrics:}\\
+Total time: 28 days\\
+Human review: 4h\\
+Citations: 32/32 (100\%)\\
+LaTeX: 0 errors\\
+Reproducibility: Pass\\
+Final score: 92/100
+};
+
+% Legend (bottom left)
+\node[font=\tiny, align=left] at (3, -3) {
+\textbf{Legend:} \textcolor{blue!60}{$\blacksquare$} Milestone \quad
+\textcolor{red!60}{$\blacklozenge$} Quality Gate (QG) \quad
+\textcolor{orange!70}{$\dashrightarrow$} Agent Handoff
+};
+
+\end{tikzpicture}

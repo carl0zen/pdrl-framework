@@ -1,0 +1,67 @@
+%% TikZ Figure: PDRL Architecture
+%% Shows the Plan-Do-Review-Loop cycle with four agents and quality gates
+
+\begin{tikzpicture}[
+    node distance=1.8cm and 2.5cm,
+    agent/.style={rectangle, rounded corners, draw=blue!50, fill=blue!10, thick, minimum width=2.5cm, minimum height=1cm, align=center, font=\small},
+    phase/.style={ellipse, draw=green!60, fill=green!10, thick, minimum width=2cm, minimum height=0.8cm, align=center, font=\small\bfseries},
+    gate/.style={diamond, draw=red!60, fill=red!10, thick, minimum width=1.5cm, minimum height=1.5cm, align=center, font=\tiny},
+    arrow/.style={->, thick, >=stealth},
+    contract/.style={rectangle, draw=orange!70, fill=orange!10, dashed, minimum width=1.5cm, minimum height=0.6cm, align=center, font=\tiny}
+]
+
+% Center cycle - Phases
+\node[phase] (plan) at (0,4) {PLAN};
+\node[phase] (do) at (4,4) {DO};
+\node[phase] (review) at (4,0) {REVIEW};
+\node[phase] (loop) at (0,0) {LOOP};
+
+% Agents around the cycle
+\node[agent] (author) [above=of plan] {Author\\Agent};
+\node[agent] (builder) [right=of do] {Implementation\\Builder};
+\node[agent] (peerreview) [below=of review] {Peer-Review\\Auditor};
+\node[agent] (implaudit) [left=of loop] {Implementation\\Auditor};
+
+% Quality gates (diamonds)
+\node[gate] (gate1) at (2,4.8) {Plan\\Gate};
+\node[gate] (gate2) at (5.2,2) {Code\\Gate};
+\node[gate] (gate3) at (2,-0.8) {Review\\Gate};
+\node[gate] (gate4) at (-1.2,2) {Audit\\Gate};
+
+% JSON contracts
+\node[contract] (contract1) at (2,3.2) {JSON\\Contract};
+\node[contract] (contract2) at (5,1) {JSON\\Contract};
+\node[contract] (contract3) at (2,0.8) {JSON\\Contract};
+\node[contract] (contract4) at (-1,3) {JSON\\Contract};
+
+% Cycle arrows (main loop)
+\draw[arrow, very thick, blue!70] (plan) -- (do);
+\draw[arrow, very thick, blue!70] (do) -- (review);
+\draw[arrow, very thick, blue!70] (review) -- (loop);
+\draw[arrow, very thick, blue!70] (loop) -- (plan);
+
+% Agent to phase connections
+\draw[arrow, green!60] (author) -- (plan);
+\draw[arrow, green!60] (builder) -- (do);
+\draw[arrow, green!60] (peerreview) -- (review);
+\draw[arrow, green!60] (implaudit) -- (loop);
+
+% Quality gate connections
+\draw[arrow, red!60, dashed] (gate1) -- (2, 4);
+\draw[arrow, red!60, dashed] (gate2) -- (4.5, 2);
+\draw[arrow, red!60, dashed] (gate3) -- (2, 0);
+\draw[arrow, red!60, dashed] (gate4) -- (-0.5, 2);
+
+% Contract flow indicators
+\draw[arrow, orange!70, dotted, thick] (plan) to[out=-30, in=150] (contract1);
+\draw[arrow, orange!70, dotted, thick] (do) to[out=-120, in=60] (contract2);
+\draw[arrow, orange!70, dotted, thick] (review) to[out=150, in=-30] (contract3);
+\draw[arrow, orange!70, dotted, thick] (loop) to[out=60, in=-120] (contract4);
+
+% Legend
+\node[agent, minimum width=1.5cm, minimum height=0.6cm] at (-3, -2.5) {Agent};
+\node[phase, minimum width=1.2cm, minimum height=0.5cm] at (-1, -2.5) {Phase};
+\node[gate, minimum width=1cm, minimum height=1cm] at (1.2, -2.5) {Gate};
+\node[contract, minimum width=1.2cm, minimum height=0.5cm] at (3.5, -2.5) {Contract};
+
+\end{tikzpicture}

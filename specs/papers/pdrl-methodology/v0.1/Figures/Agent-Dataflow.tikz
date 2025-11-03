@@ -1,0 +1,99 @@
+%% TikZ Figure: Agent Interaction Dataflow
+%% Shows JSON contract flow between agents with task specifications and audit trails
+
+\begin{tikzpicture}[
+    node distance=2.5cm,
+    agent/.style={rectangle, rounded corners, draw=blue!60, fill=blue!15, thick, minimum width=3cm, minimum height=1.2cm, align=center, font=\small\bfseries},
+    artifact/.style={rectangle, draw=gray!60, fill=gray!10, thick, minimum width=2.5cm, minimum height=0.8cm, align=center, font=\scriptsize},
+    contract/.style={rectangle, draw=orange!70, fill=orange!15, very thick, minimum width=3.5cm, minimum height=1.5cm, align=left, font=\tiny},
+    flow/.style={->, very thick, >=stealth},
+    data/.style={->, thick, >=stealth, dashed}
+]
+
+% Agents in sequence
+\node[agent] (author) at (0,4) {Author\\Agent};
+\node[agent] (peerreview) at (6,4) {Peer-Review\\Auditor};
+\node[agent] (builder) at (0,0) {Implementation\\Builder};
+\node[agent] (implaudit) at (6,0) {Implementation\\Auditor};
+
+% JSON contracts between agents
+\node[contract] (contract1) at (3,4.8) {
+\textbf{Contract 1}\\
+Task: Draft Paper\\
+Input: Plan, Refs\\
+Output: LaTeX\\
+Status: Complete
+};
+
+\node[contract] (contract2) at (3,3.2) {
+\textbf{Contract 2}\\
+Task: Review Paper\\
+Input: LaTeX, Bib\\
+Output: Score, Issues\\
+Status: Pass (92/100)
+};
+
+\node[contract] (contract3) at (3,0.8) {
+\textbf{Contract 3}\\
+Task: Build Code\\
+Input: Spec, API\\
+Output: Impl, Tests\\
+Status: Complete
+};
+
+\node[contract] (contract4) at (3,-0.8) {
+\textbf{Contract 4}\\
+Task: Audit Code\\
+Input: Code, Tests\\
+Output: Report\\
+Status: Pass (85\%)
+};
+
+% Input artifacts (left side)
+\node[artifact] (plan) at (-2.5, 5) {Research\\Plan};
+\node[artifact] (spec) at (-2.5, 1) {Formal\\Spec};
+
+% Output artifacts (right side)
+\node[artifact] (paper) at (8.5, 5) {Camera-Ready\\Paper};
+\node[artifact] (code) at (8.5, 1) {Verified\\Implementation};
+
+% Flow arrows (main path)
+\draw[flow, blue!70] (author) -- (peerreview);
+\draw[flow, blue!70] (builder) -- (implaudit);
+\draw[flow, blue!70] (author) to[out=-90, in=90] node[right, font=\tiny] {Spec} (builder);
+\draw[flow, blue!70] (peerreview) to[out=-90, in=90] node[left, font=\tiny] {Approval} (implaudit);
+
+% Input connections
+\draw[data, green!60] (plan) -- (author);
+\draw[data, green!60] (spec) -- (builder);
+
+% Output connections
+\draw[data, green!60] (peerreview) -- (paper);
+\draw[data, green!60] (implaudit) -- (code);
+
+% Contract flow indicators
+\draw[flow, orange!70] (author) to[out=45, in=135] (contract1);
+\draw[flow, orange!70] (contract1) to[out=-45, in=45] (peerreview);
+
+\draw[flow, orange!70] (peerreview) to[out=225, in=315] (contract2);
+\draw[flow, orange!70] (contract2) to[out=135, in=-45] (author);
+
+\draw[flow, orange!70] (builder) to[out=45, in=135] (contract3);
+\draw[flow, orange!70] (contract3) to[out=-45, in=45] (implaudit);
+
+\draw[flow, orange!70] (implaudit) to[out=225, in=315] (contract4);
+\draw[flow, orange!70] (contract4) to[out=135, in=-45] (builder);
+
+% Audit trail (bottom)
+\node[rectangle, draw=purple!60, fill=purple!10, thick, minimum width=9cm, minimum height=0.8cm, align=center, font=\scriptsize] at (3, -2.5) {
+\textbf{Audit Trail:} Agent IDs | Timestamps | Task Status | Quality Scores | Error Logs
+};
+
+% Legend
+\node[font=\tiny, align=left] at (3, -3.5) {
+\textbf{Legend:} \textcolor{blue!70}{$\blacksquare$} Agent Flow \quad
+\textcolor{orange!70}{$\blacksquare$} Contract Handoff \quad
+\textcolor{green!60}{$\blacksquare$} Artifact I/O
+};
+
+\end{tikzpicture}
